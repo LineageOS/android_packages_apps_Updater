@@ -21,8 +21,6 @@
     <!--
         Optional placeholders replaced at runtime:
           {device} - Device name
-          {type} - Build type
-          {incr} - Incremental version
     -->
     <string name="updater_server_url" translatable="false">https://download.lineageos.org/api/v2/devices/{device}/builds</string>
 

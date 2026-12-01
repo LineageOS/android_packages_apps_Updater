@@ -12,11 +12,15 @@
     <string name="download_paused_error_notification">下載錯誤</string>
     <string name="download_completed_notification">下載完成</string>
     <string name="download_starting_notification">正在開始下載</string>
+    <string name="download_switch_confirm_title">暫停下載?</string>
+    <string name="download_switch_confirm_message">目前正在下載另一個更新。開始此下載將會暫停另一個下載。</string>
     <string name="update_failed_notification">更新失敗</string>
     <string name="installation_suspended_notification">已暫停安裝</string>
     <string name="new_updates_found_title">有新的更新</string>
     <string name="text_download_speed">%1$s, %2$s/秒</string>
+    <string name="installing_update">正在安裝系統更新</string>
     <string name="installing_update_error">安裝錯誤</string>
+    <string name="installing_update_finished">需要重新啟動以完成更新</string>
     <string name="finalizing_package">正在完成套件安裝</string>
     <string name="preparing_ota_first_boot">正在準備第一次啟動</string>
     <string name="dialog_prepare_zip_message">正在準備更新</string>
@@ -29,10 +33,16 @@
         ]]></string>
     <string name="dialog_scratch_mounted_title">已掛載 OverlayFS 時無法安裝更新</string>
     <string name="reboot">重新啟動</string>
+    <string name="preferences_summary">同步、下載及安裝</string>
+    <string name="check_for_updates">檢查更新</string>
+    <string name="checking_for_updates">正在檢查更新</string>
+    <string name="time_unit_week">週</string>
     <string name="pref_category_download_install">下載及安裝</string>
+    <string name="menu_auto_delete_updates_summary">安裝後移除已下載的更新檔</string>
+    <string name="menu_stream_updates_summary">下載時安裝更新。停用此選項可保留更新檔以供匯出。</string>
     <string name="menu_delete_update">刪除</string>
     <string name="menu_export_update">匯出更新</string>
-    <string name="menu_view_downloads">前往「 <xliff:g id="brand_name" example="LineageOS">%1$s</xliff:g> 」查看</string>
+    <string name="menu_view_downloads">前往「<xliff:g id="brand_name" example="LineageOS">%1$s</xliff:g>」查看</string>
     <string name="menu_metered_network_warning">流動網絡數據用量警告</string>
     <string name="menu_metered_network_warning_summary">使用流動數據下載前發出警告</string>
     <string name="menu_ab_perf_mode">優先處理更新</string>
@@ -42,10 +52,10 @@
     <string name="menu_update_recovery_summary">更新作業系統時一併更新 Recovery 分區</string>
     <string name="snack_updates_found">找到新更新</string>
     <string name="snack_no_updates_found">沒有找到新的更新</string>
-    <string name="snack_download_failed">下載更新失敗。請檢查您的網路連線並稍後重試。</string>
+    <string name="snack_download_failed">下載更新失敗。請檢查您的網絡連線並稍後重試。</string>
     <string name="snack_download_verification_failed">更新驗證失敗。</string>
     <string name="snack_download_verified">已完成下載。</string>
-    <string name="snack_update_not_installable">當前版本無法安裝此更新。</string>
+    <string name="snack_update_not_installable">目前版本無法安裝此更新。</string>
     <string name="header_android_version">Android <xliff:g id="version" example="16">%1$s</xliff:g></string>
     <string name="build_date">編譯日期</string>
     <string name="security_update">安全性更新</string>
@@ -55,6 +65,7 @@
     <string name="found_bug">發現錯誤？請按照我們的錯誤回報指南回報：</string>
     <string name="list_build_version">LineageOS <xliff:g id="version" example="14.1">%1$s</xliff:g></string>
     <string name="list_build_version_date">LineageOS <xliff:g id="version" example="14.1">%1$s</xliff:g>-<xliff:g id="date" example="July 11, 2017">%2$s</xliff:g></string>
+    <string name="list_update_size">更新大小：<xliff:g id="size" example="1.34 GB">%1$s</xliff:g></string>
     <string name="list_security_update">安全性更新：<xliff:g id="date" example="Jan 2026">%1$s</xliff:g></string>
     <string name="list_major_android_upgrade">Android 主要版本升級</string>
     <string name="list_full_install">完整安裝: 可在任何先前版本安全安裝</string>
@@ -73,6 +84,7 @@
     <string name="action_open_guide">開啟指南</string>
     <string name="action_delete">刪除</string>
     <string name="confirm_cancel_dialog_title">取消下載</string>
+    <string name="confirm_cancel_dialog_message">取消下載並刪除此檔案嗎？</string>
     <string name="confirm_delete_dialog_title">刪除檔案</string>
     <string name="confirm_delete_dialog_message">刪除已選擇的更新檔？</string>
     <string name="apply_update_dialog_title">套用更新</string>
@@ -88,7 +100,7 @@
     <string name="update_over_metered_network_title">警告</string>
     <string name="update_over_metered_network_message">透過流動網絡下載更新檔可能會使用大量流動數據，您要繼續嗎？</string>
     <string name="blocked_update_dialog_title">已阻止更新</string>
-    <string name="blocked_update_dialog_message">無法使用更新應用程式安裝此更新。 請閱讀 <xliff:g id="info_url">%1$s</xliff:g> 以了解更多資訊。</string>
+    <string name="blocked_update_dialog_message">無法使用更新應用程式安裝此更新。請閱讀 <xliff:g id="info_url">%1$s</xliff:g> 以了解更多資訊。</string>
     <string name="export_channel_title">匯出完成</string>
     <string name="new_updates_channel_title">有新的更新</string>
     <string name="ongoing_channel_title">正在下載</string>

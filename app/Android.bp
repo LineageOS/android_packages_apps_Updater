@@ -30,9 +30,7 @@ android_app {
         "androidx.room_room-compiler-plugin"
     ],
 
-    javacflags: [
-        "-Aroom.schemaLocation=packages/apps/Updater/schemas"
-    ],
+    room_schema_dir: "schemas",
 
     kotlin_plugins: [
         "kotlin-serialize-compiler-plugin",

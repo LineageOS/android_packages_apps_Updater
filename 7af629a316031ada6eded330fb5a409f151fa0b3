@@ -16,6 +16,24 @@
       "message": "Why? Some unofficial infra setup may use it",
       "revId": "7af629a316031ada6eded330fb5a409f151fa0b3",
       "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0edab065_3717f8e7",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 18796
+      },
+      "writtenOn": "2026-12-13T07:41:38Z",
+      "side": 1,
+      "message": "It\u0027s unused in our case. Unofficial builds will maintain their own OS builds regardless, so there\u0027s no need for us to maintain support for it.",
+      "parentUuid": "e33605b6_39c9bde3",
+      "revId": "7af629a316031ada6eded330fb5a409f151fa0b3",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
     }
   ]
 }

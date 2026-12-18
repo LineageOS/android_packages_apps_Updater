@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e55bb2b8_cc6c7959",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 26349
+      },
+      "writtenOn": "2026-12-18T13:29:26Z",
+      "side": 1,
+      "message": "Screenshot: https://imgur.com/a/jasAHzc",
+      "revId": "e530c63de8ae5690b6e12d9a9e13790144b6f853",
+      "serverId": "1ec6b3db-b2c1-4fa4-84a2-4c7efe89ba71"
+    }
+  ]
+}

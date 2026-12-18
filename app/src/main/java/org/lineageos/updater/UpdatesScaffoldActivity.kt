@@ -47,13 +47,18 @@ import org.lineageos.updater.data.Update
 import org.lineageos.updater.data.UpdateStatus
 import org.lineageos.updater.deviceinfo.DeviceInfoBanner
 import org.lineageos.updater.preferences.PreferencesActivity
+import org.lineageos.updater.ui.tv.TvUpdatesScreen
+import org.lineageos.updater.ui.tv.isTelevision
 import org.lineageos.updater.updates.UpdateList
 import org.lineageos.updater.updates.action.AlertDialogState
+import org.lineageos.updater.updates.action.UpdateAction
 import org.lineageos.updater.updates.action.UpdateActionDialog
 import org.lineageos.updater.updates.action.UpdateActionHandler
+import org.lineageos.updater.updates.state.UpdateItemState
 import org.lineageos.updater.updates.state.UpdateItemStateMapper
 import org.lineageos.updater.updatescheck.UpdatesCheck
 import org.lineageos.updater.updatescheck.UpdatesCheckModel
+import org.lineageos.updater.updatescheck.UpdatesCheckUiState
 import org.lineageos.updater.updatescheck.rememberUpdatesCheckUiState
 
 abstract class UpdatesScaffoldActivity : ComponentActivity() {
@@ -126,6 +131,31 @@ private fun UpdatesScaffoldContent(
     val title = getTitleForUpdateStatus(uiState.updates)
 
     val actionDialogState = remember { mutableStateOf<AlertDialogState?>(null) }
+
+    if (isTelevision()) {
+        val actionState = rememberUpdatesActionState(
+            model = uiState.updatesCheckModel,
+            updates = uiState.updates,
+            updaterController = updaterController,
+            controllerStateVersion = controllerStateVersion,
+            showDialog = { actionDialogState.value = it },
+            onControllerStateChanged = onControllerStateChanged,
+        )
+        TvUpdatesScreen(
+            title = title,
+            checkModel = uiState.updatesCheckModel,
+            checkUiState = actionState.checkUiState,
+            items = actionState.items,
+            dialog = actionDialogState.value,
+            onDismissDialog = { actionDialogState.value = null },
+            onAction = actionState.onAction,
+            onRefreshClick = onRefreshClick,
+            onLocalUpdateClick = onLocalUpdateClick,
+            onPreferencesClick = onPreferencesClick,
+        )
+        return
+    }
+
     actionDialogState.value?.let { dialog ->
         UpdateActionDialog(
             dialog = dialog,
@@ -268,6 +298,49 @@ private fun UpdatesActionPane(
     onPreferencesClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val actionState = rememberUpdatesActionState(
+        model = model,
+        updates = updates,
+        updaterController = updaterController,
+        controllerStateVersion = controllerStateVersion,
+        showDialog = showDialog,
+        onControllerStateChanged = onControllerStateChanged,
+    )
+
+    Column(modifier = modifier) {
+        UpdatesCheck(
+            model = model,
+            uiState = actionState.checkUiState,
+            onCheckClick = onRefreshClick,
+        )
+        UpdateList(
+            items = actionState.items,
+            isUpdatesCheckStatusVisible = actionState.checkUiState.isStatusVisible,
+            onAction = actionState.onAction,
+        )
+        UpdatesFooter(
+            onLocalUpdateClick = onLocalUpdateClick,
+            onPreferencesClick = onPreferencesClick,
+        )
+    }
+}
+
+/** The update list's items and how to act on them, shared by the phone and TV layouts. */
+private class UpdatesActionState(
+    val items: List<UpdateItemState>,
+    val checkUiState: UpdatesCheckUiState,
+    val onAction: (UpdateAction, String) -> Unit,
+)
+
+@Composable
+private fun rememberUpdatesActionState(
+    model: UpdatesCheckModel,
+    updates: List<Update>,
+    updaterController: UpdaterController?,
+    controllerStateVersion: Int,
+    showDialog: (AlertDialogState) -> Unit,
+    onControllerStateChanged: () -> Unit,
+): UpdatesActionState {
     val context = androidx.compose.ui.platform.LocalContext.current
     val activity = context as UpdatesScaffoldActivity
     val networkMonitor =
@@ -309,27 +382,18 @@ private fun UpdatesActionPane(
     }
     val updatesCheckUiState = rememberUpdatesCheckUiState(model.state)
 
-    Column(modifier = modifier) {
-        UpdatesCheck(
-            model = model,
-            uiState = updatesCheckUiState,
-            onCheckClick = onRefreshClick,
-        )
-        UpdateList(
-            items = updateItems,
-            isUpdatesCheckStatusVisible = updatesCheckUiState.isStatusVisible,
-            onAction = { action, downloadId ->
-                val controller = updaterController ?: return@UpdateList
-                val update = controller.getUpdate(downloadId) ?: return@UpdateList
+    return UpdatesActionState(
+        items = updateItems,
+        checkUiState = updatesCheckUiState,
+        onAction = { action, downloadId ->
+            val controller = updaterController
+            val update = controller?.getUpdate(downloadId)
+            if (update != null) {
                 actionHandler?.perform(action, update)
                 onControllerStateChanged()
-            },
-        )
-        UpdatesFooter(
-            onLocalUpdateClick = onLocalUpdateClick,
-            onPreferencesClick = onPreferencesClick,
-        )
-    }
+            }
+        },
+    )
 }
 
 @Composable

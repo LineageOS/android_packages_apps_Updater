@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.android.settingslib.qrcode.QrCodeGenerator
 import org.lineageos.updater.R
@@ -25,15 +26,18 @@ import org.lineageos.updater.R
 private val QrCodeSize = 200.dp
 
 @Composable
-fun QrCodeReportIssues(modifier: Modifier = Modifier) {
+fun QrCodeReportIssues(
+    modifier: Modifier = Modifier,
+    size: Dp = QrCodeSize,
+) {
     val url = stringResource(R.string.report_issue_url)
     val isDark = isSystemInDarkTheme()
-    val sizePx = with(LocalDensity.current) { QrCodeSize.roundToPx() }
+    val sizePx = with(LocalDensity.current) { size.roundToPx() }
 
     if (LocalInspectionMode.current) {
         Box(
             modifier = modifier
-                .size(QrCodeSize)
+                .size(size)
                 .background(if (isDark) Color.White else Color.Black),
         )
     } else {
@@ -43,7 +47,7 @@ fun QrCodeReportIssues(modifier: Modifier = Modifier) {
         Image(
             bitmap = bitmap,
             contentDescription = stringResource(R.string.report_issues),
-            modifier = modifier.size(QrCodeSize),
+            modifier = modifier.size(size),
         )
     }
 }

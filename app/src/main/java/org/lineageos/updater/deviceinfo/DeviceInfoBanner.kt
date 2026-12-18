@@ -9,6 +9,7 @@ import android.content.res.Configuration
 import android.icu.text.DateFormat
 import android.icu.util.TimeZone
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -27,6 +28,7 @@ import com.android.settingslib.spa.framework.theme.SettingsShape.CornerExtraLarg
 import com.android.settingslib.spa.framework.theme.SettingsTheme
 import org.lineageos.updater.deviceinfo.actions.DeviceInfoActionButtons
 import org.lineageos.updater.deviceinfo.actions.DeviceInfoTvAction
+import org.lineageos.updater.ui.tv.isTelevision
 import org.lineageos.updater.util.StringUtil
 import java.util.Date
 
@@ -63,13 +65,19 @@ fun DeviceInfoBanner(
     securityPatch: String,
     modifier: Modifier = Modifier,
 ) {
-    val uiMode = LocalConfiguration.current.uiMode
-    val isTv = (uiMode and Configuration.UI_MODE_TYPE_MASK) == Configuration.UI_MODE_TYPE_TELEVISION
+    val isTv = isTelevision()
 
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(SettingsDimension.itemPadding)
+            .padding(
+                // On TV the card lines up with the page title instead
+                if (isTv) {
+                    PaddingValues(vertical = SettingsDimension.itemPaddingVertical)
+                } else {
+                    SettingsDimension.itemPadding
+                }
+            )
     ) {
         UpdaterCard(
             buildVersion = buildVersion,
@@ -77,6 +85,7 @@ fun DeviceInfoBanner(
             buildDate = buildDate,
             securityPatch = securityPatch,
             modifier = Modifier.fillMaxWidth(),
+            compact = isTv,
             shape = if (isTv) {
                 CornerExtraLarge1
             } else {

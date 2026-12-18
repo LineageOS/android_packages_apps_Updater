@@ -11,6 +11,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -190,6 +192,7 @@ private const val PATTERN_SHADER_SRC =
     }
 """
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun UpdaterCard(
     buildVersion: String,
@@ -198,6 +201,8 @@ fun UpdaterCard(
     securityPatch: String,
     modifier: Modifier = Modifier,
     shape: Shape = CornerExtraLarge1,
+    // For narrow, short panes such as TVs': less space, and info that wraps to a new line
+    compact: Boolean = false,
 ) {
     val brandColor = colorResource(R.color.brand_primary)
     val onBrandColor = colorResource(R.color.on_brand_surface)
@@ -267,17 +272,18 @@ fun UpdaterCard(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(SettingsSpace.medium5))
+                if (!compact) {
+                    Spacer(modifier = Modifier.height(SettingsSpace.medium5))
+                }
 
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(
-                            horizontal = SettingsDimension.paddingLarge,
-                            vertical = SettingsDimension.paddingLarge,
-                        ),
-                    horizontalArrangement = Arrangement.spacedBy(SettingsDimension.paddingLarge),
-                ) {
+                val infoModifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        horizontal = SettingsDimension.paddingLarge,
+                        vertical = SettingsDimension.paddingLarge,
+                    )
+                val infoSpacing = Arrangement.spacedBy(SettingsDimension.paddingLarge)
+                val info: @Composable () -> Unit = {
                     InfoColumn(
                         label = stringResource(R.string.header_build_version, buildVersion),
                         value = stringResource(R.string.header_android_version, androidVersion),
@@ -290,6 +296,16 @@ fun UpdaterCard(
                         label = stringResource(R.string.security_update),
                         value = securityPatch,
                     )
+                }
+                if (compact) {
+                    // Narrow panes: move a column to the next line rather than squeezing it
+                    FlowRow(
+                        modifier = infoModifier,
+                        horizontalArrangement = infoSpacing,
+                        verticalArrangement = infoSpacing,
+                    ) { info() }
+                } else {
+                    Row(modifier = infoModifier, horizontalArrangement = infoSpacing) { info() }
                 }
             }
         }

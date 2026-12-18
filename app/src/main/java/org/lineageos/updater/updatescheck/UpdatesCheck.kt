@@ -209,7 +209,7 @@ internal fun rememberUpdatesCheckUiState(
  *
  * Today's checks show only the time. Older checks show both date and time.
  */
-private fun formatLastCheckedText(
+internal fun formatLastCheckedText(
     context: Context,
     timestampMillis: Long,
 ): String {

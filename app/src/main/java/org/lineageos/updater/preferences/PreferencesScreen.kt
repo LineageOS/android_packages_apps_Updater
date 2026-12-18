@@ -5,6 +5,12 @@
 
 package org.lineageos.updater.preferences
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.IntState
 import androidx.compose.runtime.getValue
@@ -12,6 +18,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -28,6 +35,8 @@ import org.lineageos.updater.UpdaterApplication
 import org.lineageos.updater.data.CheckInterval
 import org.lineageos.updater.data.UserPreferencesRepository
 import org.lineageos.updater.deviceinfo.DeviceInfoUtils
+import org.lineageos.updater.ui.tv.TvTwoPaneScaffold
+import org.lineageos.updater.ui.tv.isTelevision
 import org.lineageos.updater.util.BatteryMonitor
 import java.io.File
 
@@ -39,6 +48,27 @@ fun PreferencesScreen() {
     val batteryMonitor = application.batteryMonitor
     val isABDevice = remember { DeviceInfoUtils.isABDevice }
     val showRecoveryUpdate = remember { installRecoveryScriptExists() }
+    if (isTelevision()) {
+        TvTwoPaneScaffold(
+            title = stringResource(R.string.menu_preferences),
+            start = {
+                Text(
+                    text = stringResource(R.string.preferences_summary),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            },
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                PreferencesContent(repository, batteryMonitor, isABDevice, showRecoveryUpdate)
+            }
+        }
+        return
+    }
     RegularScaffold(title = stringResource(R.string.display_name)) {
         PreferencesContent(repository, batteryMonitor, isABDevice, showRecoveryUpdate)
     }

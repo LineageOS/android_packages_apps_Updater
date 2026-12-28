@@ -168,8 +168,12 @@ public class UpdaterService extends Service {
             }
         } else if (ACTION_POST_REBOOT_CLEANUP.equals(intent.getAction())) {
             String downloadId = intent.getStringExtra(EXTRA_DOWNLOAD_ID);
-            handlePostRebootCleanup(downloadId);
-            tryStopSelf();
+            // At boot, the stored updates are still being loaded
+            mUpdaterController.runWhenStoredUpdatesLoaded(() -> {
+                handlePostRebootCleanup(downloadId);
+                tryStopSelf();
+            });
+            return START_REDELIVER_INTENT;
         } else if (ACTION_DOWNLOAD_CONTROL.equals(intent.getAction())) {
             String downloadId = intent.getStringExtra(EXTRA_DOWNLOAD_ID);
             int action = intent.getIntExtra(EXTRA_DOWNLOAD_CONTROL, -1);

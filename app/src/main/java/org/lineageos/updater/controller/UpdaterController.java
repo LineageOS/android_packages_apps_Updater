@@ -27,6 +27,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class UpdaterController {
@@ -53,6 +54,8 @@ public class UpdaterController {
     private int mActiveDownloads = 0;
     private final Set<String> mVerifyingUpdates = new HashSet<>();
 
+    private final CompletableFuture<Void> mStoredUpdatesLoaded = new CompletableFuture<>();
+
     public static synchronized UpdaterController getInstance(Context context) {
         if (sUpdaterController == null) {
             UserPreferencesRepository userPreferencesRepository =
@@ -77,7 +80,12 @@ public class UpdaterController {
             for (Update update : mUpdatesLocalDataSource.getUpdates()) {
                 addUpdate(update, false);
             }
+            mStoredUpdatesLoaded.complete(null);
         }).start();
+    }
+
+    void runWhenStoredUpdatesLoaded(Runnable action) {
+        mStoredUpdatesLoaded.thenRun(() -> mContext.getMainExecutor().execute(action));
     }
 
     private static class DownloadEntry {

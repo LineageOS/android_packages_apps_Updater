@@ -11,8 +11,9 @@ import org.lineageos.updater.deviceinfo.DeviceInfoUtils
 import java.io.File
 import java.io.IOException
 import java.util.zip.ZipFile
+import java.util.zip.ZipInputStream
 
-class OtaMetadataParser @Throws(IOException::class) constructor(file: File) {
+class OtaMetadataParser private constructor(metadata: OtaMetadata) {
     val sdkLevel: Int
     val securityPatchLevel: String
     val timestamp: Long
@@ -20,7 +21,6 @@ class OtaMetadataParser @Throws(IOException::class) constructor(file: File) {
     val isForThisDevice: Boolean
 
     init {
-        val metadata = ZipFile(file).use { readMetadata(it) }
         isABUpdate = when (metadata.type) {
             OtaMetadata.AB -> true
             OtaMetadata.BLOCK -> false
@@ -35,10 +35,20 @@ class OtaMetadataParser @Throws(IOException::class) constructor(file: File) {
             .any { it == Build.DEVICE || it == DeviceInfoUtils.device }
 
         val postcondition = metadata.postcondition
+            ?: throw IOException("Missing postcondition")
         sdkLevel = postcondition.sdkLevel.toInt()
         securityPatchLevel = postcondition.securityPatchLevel
         timestamp = postcondition.timestamp
     }
+
+    @Throws(IOException::class)
+    constructor(file: File) : this(ZipFile(file).use { readMetadata(it) })
+
+    /** [packageStart] is the part of the package before the payload, which holds the metadata. */
+    @Throws(IOException::class)
+    constructor(packageStart: ByteArray) : this(
+        ZipInputStream(packageStart.inputStream()).use { readMetadata(it) }
+    )
 
     companion object {
         private const val METADATA_PROTO_NAME = "META-INF/com/android/metadata.pb"
@@ -51,6 +61,14 @@ class OtaMetadataParser @Throws(IOException::class) constructor(file: File) {
             return zipFile.getInputStream(entry).use { input ->
                 OtaMetadata.parseFrom(input.readBytes())
             }
+        }
+
+        @Throws(IOException::class)
+        private fun readMetadata(zipStream: ZipInputStream): OtaMetadata {
+            generateSequence { zipStream.nextEntry }.find { it.name == METADATA_PROTO_NAME }
+                ?: throw IOException("Couldn't find $METADATA_PROTO_NAME before the payload")
+
+            return OtaMetadata.parseFrom(zipStream.readBytes())
         }
     }
 }

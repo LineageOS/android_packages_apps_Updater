@@ -199,7 +199,12 @@ public class UpdaterService extends Service {
                 throw new IllegalArgumentException(update.getDownloadId() + " is not verified");
             }
             try {
-                if (canStreamUpdate || new OtaMetadataParser(update.getFile()).isABUpdate()) {
+                OtaMetadataParser metadata = canStreamUpdate
+                        ? null : new OtaMetadataParser(update.getFile());
+                if (metadata != null && !InstallUtils.canInstall(metadata)) {
+                    throw new IOException("Package blocked by its metadata");
+                }
+                if (canStreamUpdate || metadata.isABUpdate()) {
                     ABUpdateInstaller installer = ABUpdateInstaller.getInstance(this,
                             mUpdaterController, mUserPreferencesRepository);
                     if (canStreamUpdate) {

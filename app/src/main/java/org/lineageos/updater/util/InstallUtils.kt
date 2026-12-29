@@ -22,24 +22,35 @@ object InstallUtils {
     }
 
     @JvmStatic
-    fun getBlockedReason(update: Update) = when {
+    fun getBlockedReason(update: Update) =
+        getBlockedReason(update.timestamp, update.osSdkLevel, update.osPatchLevel)
+
+    private fun getBlockedReason(timestamp: Long, sdkLevel: Int, patchLevel: String?) = when {
         !DeviceInfoUtils.isDowngradingAllowed &&
-                (update.timestamp < DeviceInfoUtils.buildDateTimestamp ||
-                        update.osSdkLevel < DeviceInfoUtils.sdkLevel) -> BlockedReason.DOWNGRADE
+                (timestamp < DeviceInfoUtils.buildDateTimestamp ||
+                        sdkLevel < DeviceInfoUtils.sdkLevel) -> BlockedReason.DOWNGRADE
 
         // update_engine wipes user data on an unlocked device in this case.
         !DeviceInfoUtils.isDowngradingAllowed &&
-                update.osPatchLevel?.let { it < DeviceInfoUtils.buildSecurityPatch } == true ->
+                patchLevel?.let { it < DeviceInfoUtils.buildSecurityPatch } == true ->
             BlockedReason.PATCH_LEVEL_DOWNGRADE
 
         !DeviceInfoUtils.isMajorUpdateAllowed &&
-                update.osSdkLevel > DeviceInfoUtils.sdkLevel -> BlockedReason.VERSION_UNSUPPORTED
+                sdkLevel > DeviceInfoUtils.sdkLevel -> BlockedReason.VERSION_UNSUPPORTED
 
         else -> BlockedReason.NONE
     }
 
     @JvmStatic
     fun canInstall(update: Update) = getBlockedReason(update) == BlockedReason.NONE
+
+    @JvmStatic
+    fun canInstall(metadata: OtaMetadataParser) = metadata.isForThisDevice &&
+            getBlockedReason(
+                metadata.timestamp,
+                metadata.sdkLevel,
+                metadata.securityPatchLevel,
+            ) == BlockedReason.NONE
 
     @JvmStatic
     fun canStreamUpdate(update: Update, streamUpdatesEnabled: Boolean) =

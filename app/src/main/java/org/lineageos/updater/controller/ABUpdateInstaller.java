@@ -21,6 +21,8 @@ import org.lineageos.updater.data.UserPreferencesRepository;
 import org.lineageos.updater.download.SingleRangeHttpFetcher;
 import org.lineageos.updater.misc.Constants;
 import org.lineageos.updater.misc.Utils;
+import org.lineageos.updater.util.InstallUtils;
+import org.lineageos.updater.util.OtaMetadataParser;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -237,6 +239,11 @@ class ABUpdateInstaller {
 
         new Thread(() -> {
             try {
+                if (!InstallUtils.canInstall(
+                        fetchMetadata(downloadUrl, update.getPayloadOffset()))) {
+                    throw new IOException("Package blocked by its metadata");
+                }
+
                 String[] headerKeyValuePairs = fetchPayloadProperties(downloadUrl,
                         update.getPayloadPropertiesOffset(),
                         update.getPayloadPropertiesSize());
@@ -249,6 +256,12 @@ class ABUpdateInstaller {
                 mUpdaterController.notifyUpdateChange(downloadId);
             }
         }, "UpdaterStreamingInstall").start();
+    }
+
+    private OtaMetadataParser fetchMetadata(String downloadUrl, long payloadOffset)
+            throws IOException {
+        SingleRangeHttpFetcher fetcher = new SingleRangeHttpFetcher(downloadUrl);
+        return new OtaMetadataParser(fetcher.download(0, payloadOffset));
     }
 
     private String[] fetchPayloadProperties(String downloadUrl, long offset, long size)

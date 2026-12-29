@@ -189,7 +189,8 @@ class UpdateItemStateMapper(
                 StringUtil.formatSecurityPatch(context, it)
             } ?: "",
             installNote = when (state.installBlockedReason) {
-                InstallUtils.BlockedReason.DOWNGRADE -> R.string.list_downgrade_blocked
+                InstallUtils.BlockedReason.DOWNGRADE,
+                InstallUtils.BlockedReason.PATCH_LEVEL_DOWNGRADE -> R.string.list_downgrade_blocked
                 InstallUtils.BlockedReason.VERSION_UNSUPPORTED -> R.string.list_major_upgrade_recovery_install
                 InstallUtils.BlockedReason.NONE -> R.string.list_full_install
             },

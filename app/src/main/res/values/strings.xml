@@ -178,6 +178,7 @@
 
     <string name="blocked_update_dialog_title_downgrade">Downgrade blocked</string>
     <string name="blocked_update_dialog_message_downgrade">This update is older than the current system and cannot be installed.</string>
+    <string name="blocked_update_dialog_message_patch_level">This update has an older security patch level than the current system and cannot be installed.</string>
 
     <string name="export_channel_title">Export completion</string>
     <string name="new_updates_channel_title">New updates</string>

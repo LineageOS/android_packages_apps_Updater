@@ -18,7 +18,7 @@ object InstallUtils {
     }.getOrDefault(false)
 
     enum class BlockedReason {
-        NONE, DOWNGRADE, VERSION_UNSUPPORTED
+        NONE, DOWNGRADE, PATCH_LEVEL_DOWNGRADE, VERSION_UNSUPPORTED
     }
 
     @JvmStatic
@@ -26,6 +26,11 @@ object InstallUtils {
         !DeviceInfoUtils.isDowngradingAllowed &&
                 (update.timestamp < DeviceInfoUtils.buildDateTimestamp ||
                         update.osSdkLevel < DeviceInfoUtils.sdkLevel) -> BlockedReason.DOWNGRADE
+
+        // update_engine wipes user data on an unlocked device in this case.
+        !DeviceInfoUtils.isDowngradingAllowed &&
+                update.osPatchLevel?.let { it < DeviceInfoUtils.buildSecurityPatch } == true ->
+            BlockedReason.PATCH_LEVEL_DOWNGRADE
 
         !DeviceInfoUtils.isMajorUpdateAllowed &&
                 update.osSdkLevel > DeviceInfoUtils.sdkLevel -> BlockedReason.VERSION_UNSUPPORTED

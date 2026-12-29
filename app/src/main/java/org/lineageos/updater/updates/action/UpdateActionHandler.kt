@@ -137,6 +137,13 @@ class UpdateActionHandler(
                             AnnotatedString(activity.getString(R.string.blocked_update_dialog_message_downgrade))
                     }
 
+                    InstallUtils.BlockedReason.PATCH_LEVEL_DOWNGRADE -> {
+                        title = activity.getString(R.string.blocked_update_dialog_title_downgrade)
+                        message = AnnotatedString(
+                            activity.getString(R.string.blocked_update_dialog_message_patch_level)
+                        )
+                    }
+
                     InstallUtils.BlockedReason.VERSION_UNSUPPORTED -> {
                         title = activity.getString(R.string.blocked_update_dialog_title)
                         val url = activity.getString(

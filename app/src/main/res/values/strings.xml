@@ -191,5 +191,6 @@
     <string name="local_update_import_success_title">Update imported</string>
     <string name="local_update_import_success_message">Build date: <xliff:g id="build_date" example="Apr 27">%1$s</xliff:g>\n\nTap the imported update to view available actions.</string>
     <string name="local_update_import_failure">Failed to import local update</string>
+    <string name="local_update_import_wrong_device">This update is for a different device and cannot be installed.</string>
     <string name="local_update_name">Local update</string>
 </resources>

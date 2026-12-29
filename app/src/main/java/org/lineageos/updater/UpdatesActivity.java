@@ -20,6 +20,7 @@ import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
 import androidx.lifecycle.ViewModelProvider;
 
 import org.lineageos.updater.controller.UpdaterController;
@@ -149,7 +150,7 @@ public class UpdatesActivity extends UpdatesScaffoldActivity implements UpdateIm
     }
 
     @Override
-    public void onImportCompleted(Update update) {
+    public void onImportCompleted(Update update, @StringRes int error) {
         if (importDialog != null) {
             importDialog.dismiss();
             importDialog = null;
@@ -158,7 +159,7 @@ public class UpdatesActivity extends UpdatesScaffoldActivity implements UpdateIm
         if (update == null) {
             new AlertDialog.Builder(this)
                     .setTitle(R.string.local_update_import)
-                    .setMessage(R.string.local_update_import_failure)
+                    .setMessage(error)
                     .setPositiveButton(android.R.string.ok, null)
                     .show();
             return;

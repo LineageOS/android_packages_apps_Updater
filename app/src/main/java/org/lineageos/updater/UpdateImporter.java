@@ -12,6 +12,8 @@ import android.net.Uri;
 import android.os.ParcelFileDescriptor;
 import android.util.Log;
 
+import androidx.annotation.StringRes;
+
 import org.lineageos.updater.controller.UpdaterController;
 import org.lineageos.updater.data.Update;
 import org.lineageos.updater.data.UpdateStatus;
@@ -73,7 +75,7 @@ public class UpdateImporter {
 
                 final Update update = buildLocalUpdate(importedFile);
                 addUpdate(update);
-                activity.runOnUiThread(() -> callbacks.onImportCompleted(update));
+                activity.runOnUiThread(() -> callbacks.onImportCompleted(update, 0));
             } catch (Exception e) {
                 Log.e(TAG, "Failed to import update package", e);
                 // Do not store invalid update
@@ -81,7 +83,10 @@ public class UpdateImporter {
                     importedFile.delete();
                 }
 
-                activity.runOnUiThread(() -> callbacks.onImportCompleted(null));
+                final int error = e instanceof WrongDeviceException
+                        ? R.string.local_update_import_wrong_device
+                        : R.string.local_update_import_failure;
+                activity.runOnUiThread(() -> callbacks.onImportCompleted(null, error));
             }
         });
         workingThread.start();
@@ -123,6 +128,9 @@ public class UpdateImporter {
 
     private Update buildLocalUpdate(File file) throws IOException {
         final OtaMetadataParser metadata = new OtaMetadataParser(file);
+        if (!metadata.isForThisDevice()) {
+            throw new WrongDeviceException();
+        }
         final String name = activity.getString(R.string.local_update_name);
         return new Update.Builder()
             .setName(name)
@@ -155,9 +163,16 @@ public class UpdateImporter {
         controller.addLocalUpdate(update);
     }
 
+    private static class WrongDeviceException extends IOException {
+        WrongDeviceException() {
+            super("Package is for a different device");
+        }
+    }
+
     public interface Callbacks {
         void onImportStarted();
 
-        void onImportCompleted(Update update);
+        /** @param error the message to show if update is null */
+        void onImportCompleted(Update update, @StringRes int error);
     }
 }
